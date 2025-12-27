@@ -1,0 +1,25 @@
+{
+  "name": "volume-discount",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@shopify/shopify_function": "~2.0.0"
+  },
+  "codegen": {
+    "overwrite": false,
+    "schema": "schema.graphql",
+    "documents": "src/**/*.graphql",
+    "generates": {
+      "src/generated/api.ts": {
+        "plugins": [
+          "typescript",
+          "typescript-operations"
+        ],
+        "config": {
+          "skipTypename": true,
+          "skipDocumentsValidation": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+name = "theme-app-extension"
+uid = "382a4f7b-908d-3a46-ed99-dc04ce436d38987c702b"
+type = "theme"
+api_version = "2024-01"
+
+[build]
+command = ""
+watch = []
+
+[ui]
+enable_create = true

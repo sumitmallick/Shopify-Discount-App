@@ -1,0 +1,15 @@
+name = "volume-discount"
+uid = "bb2f00de-e779-90e3-7141-d67d5d765661b27f22c4"
+type = "function"
+api_version = "2024-01"
+
+[build]
+command = ""
+watch = []
+
+[ui]
+enable_create = true
+
+[[targeting]]
+target = "purchase.discount-lines.run"
+input_query = "src/run.graphql"

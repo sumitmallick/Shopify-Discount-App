@@ -1,0 +1,101 @@
+{% comment %}
+  Volume Discount Widget
+  Shows "Buy 2, get X% off" message on product pages
+{% endcomment %}
+
+{%- liquid
+  assign product_gid = product.id
+  assign volume_discount_rules = shop.metafields.volume_discount.rules
+  
+  assign show_widget = false
+  assign discount_percent = 0
+  
+  if volume_discount_rules and volume_discount_rules.value != blank
+    assign rules_json = volume_discount_rules.value
+    
+    comment
+      Check if the product GID is in the products array
+      We'll check if the JSON contains the product GID string
+    endcomment
+    
+    if rules_json contains product_gid
+      comment Extract percentOff from JSON string - more robust parsing
+      endcomment
+      assign percent_parts = rules_json | split: '"percentOff":'
+      if percent_parts.size > 1
+        assign percent_after = percent_parts[1]
+        assign percent_clean = percent_after | split: ',' | first | split: '}' | first | split: ']' | first | strip
+        assign discount_percent = percent_clean | plus: 0
+      endif
+      
+      comment Extract minQty from JSON string
+      endcomment
+      assign qty_parts = rules_json | split: '"minQty":'
+      if qty_parts.size > 1
+        assign qty_after = qty_parts[1]
+        assign qty_clean = qty_after | split: ',' | first | split: '}' | first | split: ']' | first | strip
+        assign min_qty = qty_clean | plus: 0
+      else
+        assign min_qty = 2
+      endif
+      
+      comment Only show if minQty is 2 and discount is valid
+      endcomment
+      if min_qty == 2 and discount_percent > 0 and discount_percent <= 80
+        assign show_widget = true
+      endif
+    endif
+  endif
+-%}
+
+{% if show_widget %}
+  {%- assign bg_color = block.settings.background_color | default: "#f0f8ff" -%}
+  {%- assign text_color = block.settings.text_color | default: "#2c3e50" -%}
+  
+  <div class="volume-discount-widget" style="
+    background-color: {{ bg_color }};
+    border: 1px solid #4a90e2;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 16px 0;
+    text-align: center;
+  ">
+    <p style="
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: {{ text_color }};
+    ">
+      🎉 Buy {{ min_qty | default: 2 }}, get {{ discount_percent }}% off!
+    </p>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Volume Discount Widget",
+  "target": "section",
+  "available_if": "{{ app.metafields.enabled }}",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Widget Title",
+      "default": "Volume Discount",
+      "info": "Custom title for the discount widget"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color", 
+      "default": "#f0f8ff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#2c3e50"
+    }
+  ]
+}
+{% endschema %}

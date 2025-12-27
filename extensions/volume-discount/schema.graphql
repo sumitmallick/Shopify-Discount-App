@@ -1,0 +1,41 @@
+# Schema for Shopify Functions discount API
+# This is used for codegen type generation
+
+type Query {
+  cart: Cart
+  shop: Shop
+  discountNode: DiscountNode
+}
+
+type Cart {
+  lines: [CartLine!]!
+}
+
+type CartLine {
+  id: ID!
+  quantity: Int!
+  merchandise: Merchandise!
+}
+
+union Merchandise = ProductVariant
+
+type ProductVariant {
+  id: ID!
+  product: Product
+}
+
+type Product {
+  id: ID!
+}
+
+type Shop {
+  metafield(namespace: String!, key: String!): Metafield
+}
+
+type DiscountNode {
+  metafield(namespace: String!, key: String!): Metafield
+}
+
+type Metafield {
+  value: String
+}
